@@ -12,11 +12,13 @@ import com.aurasync.aura.entity.Biometria;
 public interface BiometriaRepository
         extends JpaRepository<Biometria, Long> {
 
-    Optional<Biometria> findTopByUsuarioIdOrderByFechaDesc(
-            Long usuarioId
+    Optional<Biometria> findByUsuarioIdAndLecturaUuid(Long usuarioId, java.util.UUID lecturaUuid);
+
+    Optional<Biometria> findTopByUsuarioIdAndOrigenOrderByFechaCapturaDescIdDesc(
+            Long usuarioId, String origen
     );
 
-    List<Biometria> findByUsuarioIdOrderByFechaAsc(
-            Long usuarioId
+    List<Biometria> findByUsuarioIdAndOrigenOrderByFechaCapturaAscIdAsc(
+            Long usuarioId, String origen
     );
 }

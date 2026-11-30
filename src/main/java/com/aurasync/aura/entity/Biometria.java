@@ -36,6 +36,30 @@ public class Biometria {
     @Column
     private LocalDateTime fecha;
 
+    @Column(name = "dispositivo_id")
+    private Long dispositivoId;
+
+    private String origen;
+
+    @Column(name = "lectura_uuid")
+    private java.util.UUID lecturaUuid;
+
+    @Column(name = "fecha_captura")
+    private java.time.OffsetDateTime fechaCaptura;
+
+    public Long getDispositivoId() { return dispositivoId; }
+    public String getOrigen() { return origen; }
+    public java.util.UUID getLecturaUuid() { return lecturaUuid; }
+    public java.time.OffsetDateTime getFechaCaptura() { return fechaCaptura; }
+
+    public void identificar(Long dispositivoId, String origen, java.util.UUID lecturaUuid,
+                            java.time.OffsetDateTime fechaCaptura) {
+        this.dispositivoId = dispositivoId;
+        this.origen = origen;
+        this.lecturaUuid = lecturaUuid;
+        this.fechaCaptura = fechaCaptura;
+    }
+
     public Biometria() {
     }
 

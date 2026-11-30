@@ -34,20 +34,17 @@ public class VinculacionService {
     private final PasswordEncoder passwordEncoder;
     private final SecureRandom secureRandom;
     private final DispositivoRepository dispositivoRepository;
-    private final BiometriaService biometriaService;
 
     public VinculacionService(
         CodigoVinculacionRepository codigoRepository,
         UsuarioRepository usuarioRepository,
         DispositivoRepository dispositivoRepository,
-        PasswordEncoder passwordEncoder,
-        BiometriaService biometriaService
+        PasswordEncoder passwordEncoder
 ) {
     this.codigoRepository = codigoRepository;
     this.usuarioRepository = usuarioRepository;
     this.dispositivoRepository = dispositivoRepository;
     this.passwordEncoder = passwordEncoder;
-    this.biometriaService = biometriaService;
     this.secureRandom = new SecureRandom();
 }
 
@@ -164,10 +161,6 @@ dispositivo.setPinHabilitado(true);
 
     Dispositivo guardado =
         dispositivoRepository.save(dispositivo);
-
-biometriaService.simularLectura(
-        guardado.getUsuarioId()
-);
 
 return new ConfirmarVinculacionResponse(
         true,

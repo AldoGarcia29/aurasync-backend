@@ -33,6 +33,12 @@ public class Notificacion {
     @Column(nullable = false)
     private LocalDateTime fecha;
 
+    @Column(name = "evento_uuid")
+    private java.util.UUID eventoUuid;
+
+    public java.util.UUID getEventoUuid() { return eventoUuid; }
+    public void setEventoUuid(java.util.UUID eventoUuid) { this.eventoUuid = eventoUuid; }
+
     public Notificacion() {
     }
 

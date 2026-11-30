@@ -58,15 +58,14 @@ public class WatchDataService {
 
         Biometria biometria =
                 biometriaRepository
-                        .findTopByUsuarioIdOrderByFechaDesc(
-                                dispositivo.getUsuarioId()
+                        .findTopByUsuarioIdAndOrigenOrderByFechaCapturaDescIdDesc(
+                                dispositivo.getUsuarioId(), "smartwatch"
                         )
-                        .orElseThrow(
-                                () ->
-                                        new IllegalArgumentException(
-                                                "No existen datos biométricos"
-                                        )
-                        );
+                        .orElse(null);
+
+        if (biometria == null) {
+            return new WatchResumenResponse(null, null, null, null, null);
+        }
 
         return new WatchResumenResponse(
                 biometria.getRitmoCardiaco(),

@@ -2,7 +2,6 @@ package com.aurasync.aura.controller;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.server.ResponseStatusException;
@@ -23,16 +22,26 @@ public class BiometriaController {
         this.service = service;
     }
 
+    @PostMapping
+    public Biometria guardar(@AuthenticationPrincipal Long cuenta,
+                             @jakarta.validation.Valid @RequestBody BiometriaService.Lectura lectura) {
+        return service.guardar(cuenta, lectura);
+    }
+
+    @PostMapping("/prueba-esp32")
+    public Biometria guardarPrueba(@AuthenticationPrincipal Long cuenta,
+            @jakarta.validation.Valid @RequestBody BiometriaService.LecturaEsp32 lectura) {
+        return service.guardarPrueba(cuenta, lectura);
+    }
+
     @GetMapping("/usuario/{usuarioId}/ultima")
     public ResponseEntity<Biometria> obtenerUltima(
             @PathVariable Long usuarioId, @AuthenticationPrincipal Long cuenta
     ) {
         if (!cuenta.equals(usuarioId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            throw new ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
         }
-        return ResponseEntity.ok(
-                service.obtenerUltimaLectura(cuenta)
-        );
+        return ResponseEntity.of(service.obtenerUltimaLectura(cuenta));
     }
 
     @GetMapping("/usuario/{usuarioId}")
@@ -40,10 +49,10 @@ public class BiometriaController {
             @PathVariable Long usuarioId, @AuthenticationPrincipal Long cuenta
     ) {
         if (!cuenta.equals(usuarioId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            throw new ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
         }
         return ResponseEntity.ok(
-                service.obtenerHistorial(cuenta)
+                service.obtenerHistorial(usuarioId)
         );
     }
 }

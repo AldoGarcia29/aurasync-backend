@@ -36,13 +36,13 @@ public class NotificacionService {
                 biometria.getId()
         );
 
+        notificacion.setEventoUuid(biometria.getLecturaUuid());
         notificacion.setLeida(false);
         notificacion.setFecha(LocalDateTime.now());
 
-        if (biometria.getRitmoCardiaco() > 100) {
-            notificacion.setTitulo(
-                    "Ritmo cardiaco elevado"
-            );
+        if (biometria.getRitmoCardiaco() != null && biometria.getRitmoCardiaco() > 100) {
+            notificacion.setTitulo("esp32_simulado".equals(biometria.getOrigen())
+                    ? "Prueba ESP32: ritmo cardiaco elevado" : "Ritmo cardiaco elevado");
             notificacion.setPrioridad("ALTA");
             notificacion.setMensaje(
                     "Se detectó un ritmo cardiaco de "
@@ -51,7 +51,7 @@ public class NotificacionService {
                     + "respiración lenta."
             );
         } else if (
-                biometria.getHorasSueno().doubleValue() < 6
+                biometria.getHorasSueno() != null && biometria.getHorasSueno().doubleValue() < 6
         ) {
             notificacion.setTitulo(
                     "Descanso insuficiente"
@@ -63,7 +63,7 @@ public class NotificacionService {
                     + " horas de sueño. Procura descansar "
                     + "y reducir actividades intensas."
             );
-        } else if (biometria.getPasos() < 3000) {
+        } else if (biometria.getPasos() != null && biometria.getPasos() < 3000) {
             notificacion.setTitulo(
                     "Actividad baja"
             );
@@ -74,28 +74,16 @@ public class NotificacionService {
                     + " pasos. Una caminata corta puede "
                     + "ayudarte a mejorar tu energía."
             );
-        } else {
-            notificacion.setTitulo(
-                    "Resumen de bienestar"
-            );
-            notificacion.setPrioridad("BAJA");
-            notificacion.setMensaje(
-                    "Tus indicadores se encuentran "
-                    + "estables. Mantén buenos hábitos "
-                    + "de descanso y actividad."
-            );
         }
 
-        return repository.save(notificacion);
+        return notificacion.getTitulo() == null ? null : repository.save(notificacion);
     }
 
     public List<NotificacionPreviewDTO> obtenerPendientes(
         Long usuarioId
 ) {
     return repository
-            .findByUsuarioIdAndLeidaFalseOrderByFechaDesc(
-                    usuarioId
-            )
+            .pendientesDelReloj(usuarioId)
             .stream()
             .map(
                     notificacion ->

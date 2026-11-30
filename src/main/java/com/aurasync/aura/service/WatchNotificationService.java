@@ -76,9 +76,9 @@ public class WatchNotificationService {
 
         Biometria biometria =
                 biometriaRepository
-                        .findById(
-                                notificacion.getBiometriaId()
-                        )
+                        .findById(notificacion.getBiometriaId())
+                        .filter(lectura -> dispositivo.getUsuarioId().equals(lectura.getUsuarioId()))
+                        .filter(lectura -> "smartwatch".equals(lectura.getOrigen()))
                         .orElseThrow(
                                 () -> new IllegalArgumentException(
                                         "La lectura biométrica no existe"
