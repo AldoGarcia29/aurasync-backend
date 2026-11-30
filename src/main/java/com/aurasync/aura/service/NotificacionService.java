@@ -1,6 +1,7 @@
 package com.aurasync.aura.service;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 import org.springframework.stereotype.Service;
 
@@ -38,10 +39,13 @@ public class NotificacionService {
 
         notificacion.setEventoUuid(biometria.getLecturaUuid());
         notificacion.setLeida(false);
-        notificacion.setFecha(LocalDateTime.now());
+        notificacion.setFecha(biometria.getFechaCaptura() == null
+                ? LocalDateTime.now(ZoneOffset.UTC)
+                : biometria.getFechaCaptura().withOffsetSameInstant(ZoneOffset.UTC).toLocalDateTime());
 
+        boolean pruebaEsp32 = "esp32_simulado".equals(biometria.getOrigen());
         if (biometria.getRitmoCardiaco() != null && biometria.getRitmoCardiaco() > 100) {
-            notificacion.setTitulo("esp32_simulado".equals(biometria.getOrigen())
+            notificacion.setTitulo(pruebaEsp32
                     ? "Prueba ESP32: ritmo cardiaco elevado" : "Ritmo cardiaco elevado");
             notificacion.setPrioridad("ALTA");
             notificacion.setMensaje(
@@ -51,7 +55,7 @@ public class NotificacionService {
                     + "respiración lenta."
             );
         } else if (
-                biometria.getHorasSueno() != null && biometria.getHorasSueno().doubleValue() < 6
+                !pruebaEsp32 && biometria.getHorasSueno() != null && biometria.getHorasSueno().doubleValue() < 6
         ) {
             notificacion.setTitulo(
                     "Descanso insuficiente"
@@ -63,7 +67,7 @@ public class NotificacionService {
                     + " horas de sueño. Procura descansar "
                     + "y reducir actividades intensas."
             );
-        } else if (biometria.getPasos() != null && biometria.getPasos() < 3000) {
+        } else if (!pruebaEsp32 && biometria.getPasos() != null && biometria.getPasos() < 3000) {
             notificacion.setTitulo(
                     "Actividad baja"
             );

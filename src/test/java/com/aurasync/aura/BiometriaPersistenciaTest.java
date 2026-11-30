@@ -1,5 +1,6 @@
 package com.aurasync.aura;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -63,9 +64,9 @@ class BiometriaPersistenciaTest {
     @Test
     void pruebaEsp32PersisteBpmYEmiteUnaAlertaPorEpisodio() {
         var fecha = OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(1);
-        var inicio = new BiometriaService.LecturaEsp32("AA:BB", UUID.randomUUID(), fecha, 110, true);
-        var continuo = new BiometriaService.LecturaEsp32("AA:BB", UUID.randomUUID(), fecha, 112, false);
-        var normal = new BiometriaService.LecturaEsp32("AA:BB", UUID.randomUUID(), fecha, 92, true);
+        var inicio = new BiometriaService.LecturaEsp32("AA:BB", UUID.randomUUID(), fecha, 110, 1042, 25, new BigDecimal("7.5"), true);
+        var continuo = new BiometriaService.LecturaEsp32("AA:BB", UUID.randomUUID(), fecha, 112, null, null, null, false);
+        var normal = new BiometriaService.LecturaEsp32("AA:BB", UUID.randomUUID(), fecha, 92, 2, null, new BigDecimal("3.5"), true);
         var guardadas = new java.util.HashMap<UUID, Biometria>();
         when(jdbc.queryForList(anyString(), eq(Long.class), eq("AA:BB"), eq(4L))).thenReturn(List.of(8L));
         when(jdbc.queryForList(anyString(), eq(Long.class), eq(8L), eq(4L))).thenReturn(List.of(8L));
@@ -82,13 +83,19 @@ class BiometriaPersistenciaTest {
         assertEquals("esp32_simulado", primera.getOrigen());
         assertEquals(fecha, primera.getFechaCaptura());
         assertEquals(110, primera.getRitmoCardiaco());
-        assertNull(primera.getPasos());
-        assertNull(primera.getActividadMinutos());
-        assertNull(primera.getHorasSueno());
-        service.guardarPrueba(4L, continuo);
+        assertEquals(1042, primera.getPasos());
+        assertEquals(25, primera.getActividadMinutos());
+        assertEquals(new BigDecimal("7.5"), primera.getHorasSueno());
+        var sinMetricas = service.guardarPrueba(4L, continuo);
+        assertNull(sinMetricas.getPasos());
+        assertNull(sinMetricas.getActividadMinutos());
+        assertNull(sinMetricas.getHorasSueno());
         service.guardarPrueba(4L, normal);
         verify(lecturas, times(3)).save(any(Biometria.class));
-        verify(avisos).save(argThat(aviso -> inicio.lecturaUuid().equals(aviso.getEventoUuid())));
+        verify(avisos).save(argThat(aviso -> inicio.lecturaUuid().equals(aviso.getEventoUuid())
+                && aviso.getFecha().equals(fecha.toLocalDateTime())
+                && aviso.getMensaje().contains("110 lpm")
+                && Boolean.FALSE.equals(aviso.getLeida())));
         verifyNoMoreInteractions(avisos);
         assertThrows(ResponseStatusException.class, () -> service.guardarPrueba(5L, inicio));
     }

@@ -36,8 +36,8 @@ public class BiometriaService {
                     org.springframework.http.HttpStatus.NOT_FOUND, "Dispositivo BLE no registrado");
         }
         var lectura = new Lectura(dispositivos.getFirst(), prueba.lecturaUuid(),
-                prueba.fechaCaptura(), prueba.ritmoCardiaco(), null, null, null);
-        return guardar(usuarioId, lectura, "esp32_simulado", prueba.inicioAlerta() && prueba.ritmoCardiaco() > 100);
+                prueba.fechaCaptura(), prueba.ritmoCardiaco(), prueba.pasos(), prueba.actividadMinutos(), prueba.horasSueno());
+        return guardar(usuarioId, lectura, "esp32_simulado", prueba.inicioAlerta());
     }
 
     public record LecturaEsp32(
@@ -48,6 +48,10 @@ public class BiometriaService {
             java.time.OffsetDateTime fechaCaptura,
             @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Min(1)
             @jakarta.validation.constraints.Max(300) Integer ritmoCardiaco,
+            @jakarta.validation.constraints.PositiveOrZero Integer pasos,
+            @jakarta.validation.constraints.PositiveOrZero Integer actividadMinutos,
+            @jakarta.validation.constraints.DecimalMin("0") @jakarta.validation.constraints.DecimalMax("24")
+            BigDecimal horasSueno,
             boolean inicioAlerta
     ) {}
 
