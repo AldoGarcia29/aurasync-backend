@@ -36,23 +36,25 @@ public class BiometriaController {
 
     @GetMapping("/usuario/{usuarioId}/ultima")
     public ResponseEntity<Biometria> obtenerUltima(
-            @PathVariable Long usuarioId, @AuthenticationPrincipal Long cuenta
+            @PathVariable Long usuarioId, @AuthenticationPrincipal Long cuenta,
+            @RequestParam(defaultValue = "false") boolean pruebaEsp32
     ) {
         if (!cuenta.equals(usuarioId)) {
             throw new ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
         }
-        return ResponseEntity.of(service.obtenerUltimaLectura(cuenta));
+        return ResponseEntity.of(pruebaEsp32 ? service.obtenerUltimaPrueba(cuenta) : service.obtenerUltimaLectura(cuenta));
     }
 
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<List<Biometria>> obtenerHistorial(
-            @PathVariable Long usuarioId, @AuthenticationPrincipal Long cuenta
+            @PathVariable Long usuarioId, @AuthenticationPrincipal Long cuenta,
+            @RequestParam(defaultValue = "false") boolean pruebaEsp32
     ) {
         if (!cuenta.equals(usuarioId)) {
             throw new ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
         }
         return ResponseEntity.ok(
-                service.obtenerHistorial(usuarioId)
+                pruebaEsp32 ? service.obtenerHistorialPrueba(cuenta) : service.obtenerHistorial(cuenta)
         );
     }
 }

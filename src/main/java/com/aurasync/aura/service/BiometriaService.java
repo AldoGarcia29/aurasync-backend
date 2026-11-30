@@ -119,4 +119,12 @@ public class BiometriaService {
     public List<Biometria> obtenerHistorial(Long usuarioId) {
         return repository.findByUsuarioIdAndOrigenOrderByFechaCapturaAscIdAsc(usuarioId, "smartwatch");
     }
+
+    public java.util.Optional<Biometria> obtenerUltimaPrueba(Long usuarioId) {
+        return repository.findTopByUsuarioIdAndOrigenOrderByFechaCapturaDescIdDesc(usuarioId, "esp32_simulado");
+    }
+
+    public List<Biometria> obtenerHistorialPrueba(Long usuarioId) {
+        return repository.findByUsuarioIdAndOrigenOrderByFechaCapturaAscIdAsc(usuarioId, "esp32_simulado");
+    }
 }

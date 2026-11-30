@@ -63,6 +63,11 @@ class AutenticacionPersistenciaTest {
         var sesion = (MockHttpSession) login.getRequest().getSession(false);
         mvc.perform(get("/api/biometria/usuario/42").session(sesion)).andExpect(status().isOk());
         mvc.perform(get("/api/biometria/usuario/43").session(sesion)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/biometria/usuario/42").param("pruebaEsp32", "true").session(sesion))
+                .andExpect(status().isOk());
+        verify(biometria).obtenerHistorialPrueba(42L);
+        mvc.perform(get("/api/biometria/usuario/43/ultima").param("pruebaEsp32", "true").session(sesion))
+                .andExpect(status().isForbidden());
         mvc.perform(post("/api/auth/logout").session(sesion)).andExpect(status().isForbidden());
         mvc.perform(post("/api/auth/logout").session(sesion)
                 .header("X-CSRF-TOKEN", login.getResponse().getHeader("X-CSRF-TOKEN")))
