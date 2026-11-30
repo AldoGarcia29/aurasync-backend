@@ -4,6 +4,8 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -37,11 +39,14 @@ public class VinculacionController {
     generarCodigo(
             @Valid
             @RequestBody
-            GenerarCodigoRequest request
+            GenerarCodigoRequest request, @AuthenticationPrincipal Long cuenta
     ) {
+        if (!cuenta.equals(request.usuarioId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
         GenerarCodigoResponse respuesta =
                 vinculacionService.generarCodigo(
-                        request.usuarioId()
+                        cuenta
                 );
 
         return ResponseEntity

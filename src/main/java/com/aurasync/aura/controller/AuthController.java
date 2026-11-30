@@ -15,6 +15,11 @@ import com.aurasync.aura.entity.Usuario;
 import com.aurasync.aura.service.AuthService;
 
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
 import java.util.Map;
 
@@ -33,7 +38,9 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> iniciarSesion(
-            @Valid @RequestBody LoginRequest request
+            @Valid @RequestBody LoginRequest request,
+            HttpServletRequest servletRequest, HttpServletResponse servletResponse,
+            org.springframework.security.web.csrf.CsrfToken csrfToken
     ) {
         Optional<Usuario> resultado =
                 authService.autenticar(
@@ -49,13 +56,31 @@ public class AuthController {
 
         Usuario usuario = resultado.get();
 
+        servletRequest.getSession(true);
+        servletRequest.changeSessionId();
+        var context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                usuario.getId(), null, java.util.List.of()));
+        SecurityContextHolder.setContext(context);
+        new HttpSessionSecurityContextRepository().saveContext(context, servletRequest, servletResponse);
+
         LoginResponse respuesta = LoginResponse.exitoso(
                 usuario.getId(),
                 usuario.getNombre(),
                 usuario.getCorreo()
         );
 
-        return ResponseEntity.ok(respuesta);
+        return ResponseEntity.ok().header(csrfToken.getHeaderName(), csrfToken.getToken()).body(respuesta);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> cerrarSesion(HttpServletRequest request) {
+        var session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        SecurityContextHolder.clearContext();
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/registro")

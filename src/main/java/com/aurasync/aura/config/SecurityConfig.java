@@ -23,22 +23,24 @@ public class SecurityConfig {
                         HttpSecurity http) throws Exception {
 
                 return http
-                                .csrf(AbstractHttpConfigurer::disable)
+                                .csrf(csrf -> csrf.ignoringRequestMatchers(
+                                        "/api/auth/login", "/api/auth/registro",
+                                        "/api/vinculacion/confirmar", "/api/watch/**"))
                                 .cors(cors -> cors.configurationSource(
                                                 corsConfigurationSource()))
                                 .formLogin(AbstractHttpConfigurer::disable)
                                 .httpBasic(AbstractHttpConfigurer::disable)
                                 .sessionManagement(session -> session
                                                 .sessionCreationPolicy(
-                                                                SessionCreationPolicy.STATELESS))
+                                                                SessionCreationPolicy.IF_REQUIRED))
+                                .exceptionHandling(errors -> errors.authenticationEntryPoint(
+                                        (request, response, error) -> response.setStatus(401)))
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers(
                                                                 HttpMethod.POST,
                                                                 "/api/auth/login",
                                                                 "/api/auth/registro",
-                                                                "/api/vinculacion/generar",
                                                                 "/api/vinculacion/confirmar",
-                                                                "/api/biometria/simular/**",
                                                                 "/api/watch/notificaciones/*/desbloquear",
                                                                 "/api/watch/login",
                                                                 "/api/watch/logout")
@@ -47,9 +49,7 @@ public class SecurityConfig {
                                                                 HttpMethod.GET,
                                                                 "/api/search",
                                                                 "/api/search/**",
-                                                                "/api/dispositivos/usuario/**",
                                                                 "/api/watch/resumen",
-                                                                "/api/biometria/usuario/**",
                                                                 "/api/watch/notificaciones/pendientes/**")
                                                 .permitAll()
                                                 .requestMatchers(
@@ -83,6 +83,7 @@ public class SecurityConfig {
                                                 "DELETE",
                                                 "OPTIONS"));
 
+                configuration.setExposedHeaders(List.of("X-CSRF-TOKEN"));
                 configuration.setAllowedHeaders(
                                 List.of(
                                                 "Authorization",
